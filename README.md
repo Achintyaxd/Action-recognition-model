@@ -2,7 +2,7 @@
 
 Final-year project work exploring **two independent sequence-classification approaches** for three custom-recorded gestures: `hello`, `thanks`, and `iloveyou`.
 
-The original MediaPipe Holistic + LSTM system is preserved as a standalone implementation. A separate temporal CNN experiment uses the retained landmark sequences, so it can be trained and evaluated even though the original RGB recordings are no longer available.
+The original MediaPipe Holistic + TensorFlow/Keras LSTM system is preserved as a standalone implementation. A separate TensorFlow/Keras temporal CNN experiment uses the retained landmark sequences.
 
 ## Project structure
 
@@ -12,70 +12,58 @@ The original MediaPipe Holistic + LSTM system is preserved as a standalone imple
 | [Pycharm Action Recognition/Final.py](Pycharm%20Action%20Recognition/Final.py) | Original Streamlit webcam inference application |
 | [action.h5](action.h5) | Saved original LSTM model |
 | [MP_Data/](MP_Data/) | Extracted MediaPipe Holistic landmark sequences |
-| [pose_cnn/](pose_cnn/) | Independent temporal 1D CNN, training script, and cross-validation results |
+| [pose_cnn/](pose_cnn/) | Independent TensorFlow/Keras temporal 1D CNN, training script, and evaluation output |
 
 ## Shared landmark dataset
 
-The retained dataset contains **90 sequences (30 per gesture class)**. Each sequence has 30 frames, and each frame contains 1,662 values extracted using MediaPipe Holistic:
+90 sequences (30 per gesture class), each containing 30 frames and 1,662 features per frame:
 
-- Pose: 33 landmarks × 4 values = 132
-- Face: 468 landmarks × 3 values = 1,404
-- Left hand: 21 landmarks × 3 values = 63
-- Right hand: 21 landmarks × 3 values = 63
+- Pose: 33 landmarks × 4 = 132
+- Face: 468 landmarks × 3 = 1,404
+- Left hand: 21 landmarks × 3 = 63
+- Right hand: 21 landmarks × 3 = 63
 
-Total: **1,662 features per frame**.
+## Model 1 — Original MediaPipe Holistic + LSTM
 
-## Model 1 — MediaPipe Holistic + LSTM (original)
+The original TensorFlow/Keras model uses stacked LSTM layers with 64, 128, and 64 units, followed by Dense layers (64 and 32) and a 3-class Softmax output. The Streamlit application supports webcam-based gesture inference.
 
-The original implementation extracts face, pose, and hand landmarks from webcam frames and passes 30-frame sequences to a stacked LSTM. The network uses LSTM layers with 64, 128, and 64 units, followed by dense layers and a 3-class Softmax output. The original Streamlit application visualizes real-time predictions and landmark overlays.
-
-**Original notebook evaluation:** The notebook's configured 95:5 split leaves only five sequences in the test set. It recorded 5/5 correct predictions (100%) on that small holdout. This is a very small test sample and should not be interpreted as evidence of generalization to new people or environments.
-
-## Model 2 — MediaPipe features + temporal CNN (separate experiment)
-
-The [pose_cnn/](pose_cnn/) folder contains a standalone temporal 1D CNN that consumes the same 30 × 1,662 landmark sequences. It does **not** reuse the LSTM architecture or combine CNN and LSTM layers.
-
-- Per-frame feature projection with 1D convolution
-- Temporal Conv1D blocks across the 30-frame sequence
-- Temporal pooling and a 3-class classifier
-- Approximately 110K trainable parameters
-- Stratified 5-fold cross-validation, fold-specific feature normalization, and early stopping
-
-### CNN cross-validation results
-
-The CNN was trained and evaluated on GitHub Actions' CPU runner using the repository's 90 custom-recorded landmark sequences.
+### Original notebook result
 
 | Metric | Result |
 |---|---:|
-| Out-of-fold accuracy | **100.0%** |
-| Macro precision | **100.0%** |
-| Macro recall | **100.0%** |
-| Macro F1-score | **100.0%** |
-| Fold accuracy | **100.0% ± 0.0%** |
-| Evaluation | Stratified 5-fold CV; 90 sequences |
+| Test split | 5% (5 sequences) |
+| Correct predictions | 5 / 5 |
+| Accuracy | 100% (5-sample holdout) |
 
-The confusion matrix contains 30 correct predictions for each gesture class and no cross-class errors. The full per-class report and fold details are available in [pose_cnn/results/metrics.json](pose_cnn/results/metrics.json). The run can be inspected in [GitHub Actions](https://github.com/Achintyaxd/Action-recognition-model/actions/runs/46587461001).
+This result is taken from the saved notebook output. It is a very small holdout and should not be interpreted as a reliable estimate of generalization. The notebook's split is not documented as a fixed-seed or performer-independent split.
 
-**Important evaluation limitation:** These are sequence-level cross-validation results on a small, self-recorded dataset, not a person-independent test. The same performer and recording setup may be represented across folds, so the perfect score should not be interpreted as 100% real-world accuracy or reliable recognition of unseen people. The results apply only to this three-class MediaPipe landmark dataset and are **not UCF101 results**. More participants and a person-independent test set are needed to measure generalization.
+## Model 2 — Separate TensorFlow temporal CNN
+
+The [pose_cnn/](pose_cnn/) folder contains a separate 1D CNN that operates on the same MediaPipe landmark sequences. It does not combine CNN and LSTM layers and is not an RGB-video CNN, because the original raw recordings are no longer available.
+
+- TensorFlow/Keras Conv1D temporal feature extractor
+- Global temporal pooling and 3-class classifier
+- Stratified 5-fold cross-validation with fold-specific normalization
+- Gaussian landmark-noise augmentation on training subsets only; validation and held-out folds remain clean
+
+### CNN results
+
+The measured results from the latest automated run are stored in [pose_cnn/results/metrics.json](pose_cnn/results/metrics.json). The workflow reports out-of-fold accuracy, macro precision/recall/F1, fold mean and standard deviation, confusion matrix, and per-class scores. Results are not manually adjusted to target a particular accuracy.
+
+**Interpretation caveat:** The dataset is small and self-recorded. The folds are sequence-level rather than performer-independent, so they do not establish performance on unseen people, cameras, or environments. This is a three-gesture landmark experiment, not UCF101.
 
 ## Reproducing the CNN experiment
 
-From the repository root, install CPU PyTorch and the experiment dependencies:
-
 ```bash
 python -m venv .venv
-# Windows:
-.venv\\Scripts\\activate
-# macOS/Linux:
-source .venv/bin/activate
-
-python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.3.1
+# Windows: .venv\\Scripts\\activate
+# macOS/Linux: source .venv/bin/activate
 python -m pip install -r pose_cnn/requirements.txt
-python pose_cnn/train_cv.py --data-dir MP_Data
+python pose_cnn/train_cv.py --data-dir MP_Data --noise-std 0.03
 ```
 
-See [pose_cnn/README.md](pose_cnn/README.md) for the architecture, evaluation protocol, and limitations.
+See [pose_cnn/README.md](pose_cnn/README.md) for details.
 
 ## Technologies
 
-Python, TensorFlow/Keras, PyTorch, OpenCV, MediaPipe Holistic, NumPy, scikit-learn, and Streamlit.
+Python, TensorFlow/Keras, OpenCV, MediaPipe Holistic, NumPy, scikit-learn, and Streamlit.
