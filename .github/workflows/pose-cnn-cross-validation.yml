@@ -1,4 +1,5 @@
 name: TensorFlow pose CNN cross-validation
+# Trigger paired 850-epoch evaluation through the main-branch push event.
 
 on:
   push:
