@@ -38,7 +38,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r pose_cnn/requirements.txt
 
-      - name: Run stratified 5-fold evaluation for both models: 850 epochs, no augmentation
+      - name: "Run stratified 5-fold evaluation for both models: 850 epochs, no augmentation"
         run: |
           python pose_cnn/train_cv.py --data-dir MP_Data --output-dir pose_cnn/results --folds 5 --epochs 850 --patience 850 --noise-std 0 --seed 42
 
