@@ -66,15 +66,9 @@ def evaluate_cv(name, builder, x, y, splits, args):
         inner_train, inner_val = train_test_split(
             outer_train, test_size=0.20, random_state=args.seed+fold, stratify=y[outer_train]
         )
-        x_train, x_val = standardize(x[inner_train], x[inner_val])
+        x_train, x_val, mean, std = standardize(x[inner_train], x[inner_val])
         # Apply the same training-only augmentation policy to each model.
         x_train = add_training_noise(x_train, args.noise_std, args.seed+fold)
-        x_test = ((x[outer_test] - x[inner_train].reshape(-1, x.shape[-1]).mean(axis=0)[None,None,:]) /
-                  np.maximum(x[inner_train].reshape(-1, x.shape[-1]).std(axis=0), 1e-6)[None,None,:]).astype(np.float32)
-        # Recompute test normalization using exactly the same training statistics.
-        flat = x[inner_train].reshape(-1, x.shape[-1])
-        mean, std = flat.mean(axis=0, keepdims=True), flat.std(axis=0, keepdims=True)
-        std[std < 1e-6] = 1.0
         x_test = ((x[outer_test]-mean[None,:,:])/std[None,:,:]).astype(np.float32)
 
         tf.keras.backend.clear_session()
