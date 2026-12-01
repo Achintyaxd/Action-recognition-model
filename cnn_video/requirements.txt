@@ -1,5 +1,0 @@
-# Recommended environment: Python 3.10 or 3.11
-tensorflow>=2.13
-numpy>=1.23
-opencv-python>=4.8
-scikit-learn>=1.3
