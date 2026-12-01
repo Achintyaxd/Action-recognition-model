@@ -8,10 +8,11 @@ on:
       - "pose_cnn/**"
       - "MP_Data/**"
       - ".github/workflows/pose-cnn-cross-validation.yml"
+      - "!pose_cnn/results/**"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   cross-validation:
@@ -39,21 +40,10 @@ jobs:
         run: |
           python pose_cnn/train_cv.py --data-dir MP_Data --output-dir pose_cnn/results --folds 5 --epochs 80 --patience 10 --seed 42
 
-      - name: Upload metrics
+      - name: Upload measured metrics
         uses: actions/upload-artifact@v4
         with:
           name: pose-cnn-cross-validation
           path: pose_cnn/results/metrics.json
           if-no-files-found: error
           retention-days: 30
-
-      - name: Commit measured metrics to the feature branch
-        if: success()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pose_cnn/results/metrics.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Add measured pose CNN cross-validation results"
-            git push origin "HEAD:${GITHUB_REF_NAME}" || echo "Metrics are available as the workflow artifact; branch push was not permitted."
-          fi
