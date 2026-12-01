@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Datasets and generated videos
+data/
+datasets/
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Training outputs and downloaded checkpoints
+artifacts/
+checkpoints/
+*.keras
+*.h5
+
+# TensorFlow logs
+logs/
