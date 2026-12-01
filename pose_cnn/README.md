@@ -1,11 +1,11 @@
 # TensorFlow MediaPipe Landmark Experiments
 
-This folder contains two **separate** TensorFlow/Keras sequence models evaluated on the retained MediaPipe Holistic landmark arrays:
+This folder contains two separate TensorFlow/Keras sequence models evaluated on the retained MediaPipe Holistic landmark arrays:
 
-1. The original stacked LSTM architecture (64, 128, 64 units), recreated from `Final code.ipynb`.
-2. A separate temporal 1D CNN built for this follow-up experiment.
+1. The original stacked LSTM architecture (64, 128, 64 units), recreated in the evaluation script for comparison.
+2. A separate 2D CNN that processes each sequence as a single-channel time-by-feature map.
 
-The CNN is not an RGB-frame model and neither architecture is a CNN-LSTM hybrid.
+The original notebook and its saved LSTM model are not modified. The 2D CNN is not an RGB-frame model and is not a CNN-LSTM hybrid.
 
 ## Dataset
 
@@ -16,13 +16,17 @@ The CNN is not an RGB-frame model and neither architecture is a CNN-LSTM hybrid.
 - Left hand: 21 × 3 = 63
 - Right hand: 21 × 3 = 63
 
+## 2D representation
+
+Each sequence is reshaped from (30, 1662) to (30, 1662, 1). The 30 time steps form one spatial dimension, the concatenated landmark feature vector forms the other, and the final dimension is the single input channel. Conv2D layers learn local patterns across this time-feature plane.
+
 ## Paired evaluation protocol
 
-Run `train_cv.py` to evaluate both models on identical stratified 5-fold outer splits. Each outer training partition is further divided into training and validation subsets for early stopping. Normalization statistics are fitted only on the inner training subset.
+Run `train_cv.py` to evaluate the original LSTM and 2D CNN on identical stratified 5-fold outer splits. Each outer training partition is further divided into training and validation subsets for early stopping. Normalization statistics are fitted only on the inner training subset.
 
 Gaussian noise (default standard deviation 0.03 in normalized feature units) is applied only to training examples. Validation and held-out test examples remain clean. The measured results are written to `results/metrics.json` for both architectures, including out-of-fold accuracy, macro precision/recall/F1, fold mean and standard deviation, confusion matrices, per-class reports, and fold details.
 
-This is a newly run cross-validation evaluation, not a value reconstructed from the original notebook's five-example holdout. The original notebook's saved result (5/5 correct) is reported separately in the root README.
+The previous cross-validation results in the root README were produced by the earlier 1D CNN. They are historical results and must not be interpreted as measured 2D CNN performance. The 2D CNN requires a fresh run.
 
 ## Run locally
 
@@ -38,5 +42,5 @@ python pose_cnn/train_cv.py --data-dir MP_Data --noise-std 0.03
 
 - Only 90 custom-recorded sequences across three gesture classes.
 - Sequence-level folds are not performer-independent; unseen-person generalization is untested.
+- The feature axis follows the concatenated MediaPipe representation; it is not a conventional image with naturally uniform spatial neighborhoods.
 - Noise augmentation is a training regularizer, not a replacement for more participants and recordings.
-- These are not UCF101 results or general-purpose action-recognition benchmarks.
