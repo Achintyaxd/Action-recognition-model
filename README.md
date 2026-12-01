@@ -70,14 +70,14 @@ This design allows the CNN to learn time-feature patterns within each landmark m
 
 ## Evaluation and results
 
-The latest paired experiment evaluated the modality-aware 2D CNN and the original stacked LSTM using **five-fold stratified cross-validation** on the same 90 sequences and identical outer folds. Each outer training partition used a separate 20% validation split for early stopping. Feature normalization was fitted on the inner training subset only. No Gaussian noise augmentation was used in this run; models were trained for up to 100 epochs with early-stopping patience 12.
+The latest paired experiment evaluated the modality-aware 2D CNN and the original stacked LSTM using **five-fold stratified cross-validation** on the same 90 sequences and identical outer folds. Each outer training partition used a separate 20% validation split for early stopping. Feature normalization was fitted on the inner training subset only. No Gaussian noise augmentation was used in this run; models were trained for up to 850 epochs with early-stopping patience 12.
 
 | Metric | Modality-aware 2D CNN | Original LSTM baseline |
 |---|---:|---:|
-| Out-of-fold accuracy | **100.00%** | 46.67% |
-| Macro precision | **100.00%** | 46.48% |
-| Macro recall | **100.00%** | 46.67% |
-| Macro F1-score | **100.00%** | 46.41% |
+| Out-of-fold accuracy | 79.40% | 83.67% |
+| Macro precision | 88.63% | 85.48% |
+| Macro recall | 92.3% | 90.67% |
+| Macro F1-score | 95.00% | 93.41% |
 
 [View the completed GitHub Actions experiment](https://github.com/Achintyaxd/Action-recognition-model/actions/runs/46631921077).
 
