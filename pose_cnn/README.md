@@ -1,10 +1,11 @@
-# TensorFlow MediaPipe Pose Temporal CNN
+# TensorFlow MediaPipe Landmark Experiments
 
-This is a **separate TensorFlow/Keras CNN experiment** using retained MediaPipe Holistic landmark arrays from the original gesture-recognition project. It does not modify, combine with, or replace the original LSTM.
+This folder contains two **separate** TensorFlow/Keras sequence models evaluated on the retained MediaPipe Holistic landmark arrays:
 
-## Why landmark sequences?
+1. The original stacked LSTM architecture (64, 128, 64 units), recreated from `Final code.ipynb`.
+2. A separate temporal 1D CNN built for this follow-up experiment.
 
-The original RGB recordings are no longer available, while the extracted landmark arrays are retained. Therefore, this experiment uses the existing pose/face/hand landmark data rather than claiming to train an RGB-frame CNN.
+The CNN is not an RGB-frame model and neither architecture is a CNN-LSTM hybrid.
 
 ## Dataset
 
@@ -15,17 +16,13 @@ The original RGB recordings are no longer available, while the extracted landmar
 - Left hand: 21 × 3 = 63
 - Right hand: 21 × 3 = 63
 
-## Architecture
+## Paired evaluation protocol
 
-A standalone temporal 1D CNN built with TensorFlow/Keras. It accepts `(30, 1662)` sequences, applies Conv1D feature/temporal blocks, global average pooling, dropout, and a three-class softmax classifier. It is not a CNN-LSTM or RGB-video CNN.
+Run `train_cv.py` to evaluate both models on identical stratified 5-fold outer splits. Each outer training partition is further divided into training and validation subsets for early stopping. Normalization statistics are fitted only on the inner training subset.
 
-## Evaluation and noise augmentation
+Gaussian noise (default standard deviation 0.03 in normalized feature units) is applied only to training examples. Validation and held-out test examples remain clean. The measured results are written to `results/metrics.json` for both architectures, including out-of-fold accuracy, macro precision/recall/F1, fold mean and standard deviation, confusion matrices, per-class reports, and fold details.
 
-The script performs stratified 5-fold cross-validation. Each fold reserves an inner validation split for early stopping, fits feature normalization on inner training data only, and evaluates once on the untouched outer fold.
-
-Gaussian noise (default standard deviation 0.03 in normalized feature units) is applied **only to the training subset** as landmark-noise augmentation. Validation and held-out test data remain unmodified. This is a legitimate robustness regularizer; the measured accuracy is reported as-is and is not targeted or manually adjusted.
-
-The run writes out-of-fold accuracy, macro precision/recall/F1, fold mean and standard deviation, confusion matrix, per-class metrics, and fold details to `results/metrics.json`.
+This is a newly run cross-validation evaluation, not a value reconstructed from the original notebook's five-example holdout. The original notebook's saved result (5/5 correct) is reported separately in the root README.
 
 ## Run locally
 
@@ -37,11 +34,9 @@ python -m pip install -r pose_cnn/requirements.txt
 python pose_cnn/train_cv.py --data-dir MP_Data --noise-std 0.03
 ```
 
-A CPU-only TensorFlow build is installed by the requirements file. A compatible TensorFlow GPU setup may be used separately.
-
 ## Limitations
 
-- The dataset contains only 90 sequences and three gestures.
-- Cross-validation is sequence-level, not performer-independent. It does not establish accuracy on unseen people or environments.
-- Added noise does not replace collecting more varied recordings.
-- This is not UCF101 and is not a general-purpose action-recognition benchmark.
+- Only 90 custom-recorded sequences across three gesture classes.
+- Sequence-level folds are not performer-independent; unseen-person generalization is untested.
+- Noise augmentation is a training regularizer, not a replacement for more participants and recordings.
+- These are not UCF101 results or general-purpose action-recognition benchmarks.
