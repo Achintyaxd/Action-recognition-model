@@ -1,4 +1,4 @@
-"""Paired stratified CV for the original LSTM and a separate temporal CNN.
+"""Paired stratified CV for the original LSTM and a separate 2D CNN.
 
 Both models use identical outer folds and fold-specific normalization. Gaussian
 landmark noise is applied to training subsets only; validation and test data stay clean.
@@ -59,7 +59,7 @@ def callbacks(patience):
     ]
 
 
-def evaluate_cv(name, builder, x, y, splits, args):
+def evaluate_cv(name, builder, x, y, splits, args, add_channel_dim=False):
     oof = np.full(len(y), -1, dtype=np.int64)
     fold_rows = []
     for fold, (outer_train, outer_test) in enumerate(splits, start=1):
@@ -67,13 +67,18 @@ def evaluate_cv(name, builder, x, y, splits, args):
             outer_train, test_size=0.20, random_state=args.seed+fold, stratify=y[outer_train]
         )
         x_train, x_val, mean, std = standardize(x[inner_train], x[inner_val])
-        # Apply the same training-only augmentation policy to each model.
         x_train = add_training_noise(x_train, args.noise_std, args.seed+fold)
         x_test = ((x[outer_test]-mean[None,:,:])/std[None,:,:]).astype(np.float32)
 
+        # The 2D CNN receives a single-channel time-by-feature map.
+        if add_channel_dim:
+            x_train = x_train[..., np.newaxis]
+            x_val = x_val[..., np.newaxis]
+            x_test = x_test[..., np.newaxis]
+
         tf.keras.backend.clear_session()
         seed_everything(args.seed+fold)
-        model = builder(x.shape[1:], int(y.max()+1))
+        model = builder(x_train.shape[1:], int(y.max()+1))
         model.compile(optimizer=tf.keras.optimizers.Adam(1e-3),
                       loss="sparse_categorical_crossentropy", metrics=["accuracy"])
         history = model.fit(x_train, y[inner_train], validation_data=(x_val, y[inner_val]),
@@ -120,8 +125,9 @@ def main():
     splitter = StratifiedKFold(n_splits=args.folds, shuffle=True, random_state=args.seed)
     splits = list(splitter.split(x, y))
     print(f"Dataset: {len(x)} sequences; classes={counts}; shape={x.shape[1:]}")
+
     results = {
-        "experiment": "Paired TensorFlow cross-validation: original stacked LSTM and temporal CNN",
+        "experiment": "Paired TensorFlow cross-validation: original stacked LSTM and 2D CNN",
         "status": "cross_validation_completed",
         "dataset": {"source":"MP_Data custom-recorded MediaPipe Holistic landmarks",
                     "num_sequences":int(len(x)), "num_classes":len(class_names),
@@ -138,10 +144,11 @@ def main():
         "models": []
     }
     results["models"].append(evaluate_cv("Original stacked LSTM (64-128-64)", build_lstm, x, y, splits, args))
-    results["models"].append(evaluate_cv("Separate temporal 1D CNN", build_cnn, x, y, splits, args))
+    results["models"].append(evaluate_cv("Separate 2D CNN", build_cnn, x, y, splits, args, add_channel_dim=True))
     results["limitations"] = [
         "Only 90 custom-recorded sequences across three gestures.",
         "Sequence-level CV is not performer-independent; unseen-person generalization is untested.",
+        "The 2D CNN treats each sequence as a time-by-feature map; adjacent feature columns follow the concatenated MediaPipe landmark representation.",
         "Noise augmentation is training regularization, not a replacement for collecting more varied recordings.",
         "These are not UCF101 results or general-purpose action-recognition benchmarks."
     ]
