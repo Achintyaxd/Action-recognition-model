@@ -22,13 +22,9 @@ Each sequence is reshaped from (30, 1662) to (30, 1662, 1). The 30 time steps fo
 
 ## Paired evaluation protocol
 
-Run `train_cv.py` to evaluate the original LSTM and 2D CNN on identical stratified 5-fold outer splits. Each outer training partition is further divided into training and validation subsets for early stopping. Normalization statistics are fitted only on the inner training subset.
 
 Gaussian noise (default standard deviation 0.03 in normalized feature units) is applied only to training examples. Validation and held-out test examples remain clean. The measured results are written to `results/metrics.json` for both architectures, including out-of-fold accuracy, macro precision/recall/F1, fold mean and standard deviation, confusion matrices, per-class reports, and fold details.
 
-
-
-The 2D CNN correctly classified 56 of 90 sequences. Its class-wise recall was 80% for `hello`, 10% for `iloveyou`, and 96.67% for `thanks`, so the overall accuracy hides a substantial weakness on the `iloveyou` class.
 
 ## Run locally
 
