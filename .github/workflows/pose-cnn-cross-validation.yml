@@ -1,10 +1,11 @@
-name: Pose CNN cross-validation
+name: TensorFlow pose CNN cross-validation
 
 on:
   push:
     branches:
       - main
       - cnn-video-transfer-learning
+      - tensorflow-cnn-noise-augmentation
     paths:
       - "pose_cnn/**"
       - "MP_Data/**"
@@ -18,7 +19,7 @@ permissions:
 jobs:
   cross-validation:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -31,20 +32,19 @@ jobs:
           python-version: "3.11"
           cache: pip
 
-      - name: Install CPU dependencies
+      - name: Install TensorFlow CPU dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.3.1
           python -m pip install -r pose_cnn/requirements.txt
 
-      - name: Run stratified 5-fold evaluation
+      - name: Run stratified 5-fold evaluation with training-only landmark noise
         run: |
-          python pose_cnn/train_cv.py --data-dir MP_Data --output-dir pose_cnn/results --folds 5 --epochs 80 --patience 10 --seed 42
+          python pose_cnn/train_cv.py --data-dir MP_Data --output-dir pose_cnn/results --folds 5 --epochs 80 --patience 10 --noise-std 0.03 --seed 42
 
       - name: Upload measured metrics
         uses: actions/upload-artifact@v4
         with:
-          name: pose-cnn-cross-validation
+          name: tensorflow-pose-cnn-cross-validation
           path: pose_cnn/results/metrics.json
           if-no-files-found: error
           retention-days: 30
