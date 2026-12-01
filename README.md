@@ -51,7 +51,7 @@ This optimization is included as a project-reported implementation detail. The f
 
 ## Results
 
-The results below distinguish earlier experiments using the temporal 1D CNN from the new 2D CNN implementation. The previous 1D CNN metrics are retained as historical results and are not presented as measurements of the 2D CNN.
+The results below report the original notebook evaluation and the paired evaluation of the LSTM baseline and the current 2D CNN.
 
 ### Original notebook evaluation
 
@@ -60,28 +60,6 @@ The results below distinguish earlier experiments using the temporal 1D CNN from
 | Original LSTM | 5 | 5 | 100% |
 
 The original notebook used a 95:5 train-test split and trained the LSTM for 850 epochs. As the test set contains only five samples, the reported accuracy reflects this specific split and should not be treated as a reliable estimate of performance on unseen users or recording conditions.
-
-### Historical paired 5-fold evaluation — previous 1D CNN, noise augmentation
-
-Both models were evaluated using the same stratified five-fold splits. Gaussian noise with a standard deviation of 0.03 was applied to training data only. Validation and held-out fold data were left unchanged.
-
-| Model | Accuracy | Macro precision | Macro recall | Macro F1 |
-|---|---:|---:|---:|---:|
-| LSTM | 45.56% | 45.32% | 45.56% | 44.25% |
-| Previous temporal 1D CNN | 100% | 100% | 100% | 100% |
-
-[View the experiment on GitHub Actions](https://github.com/Achintyaxd/Action-recognition-model/actions/runs/46589430873).
-
-### Historical paired 5-fold evaluation — previous 1D CNN, no augmentation
-
-A second paired evaluation was conducted with noise augmentation disabled and a maximum of 100 epochs per fold. Both models used the same stratified five-fold splits.
-
-| Model | Accuracy | Macro precision | Macro recall | Macro F1 |
-|---|---:|---:|---:|---:|
-| LSTM | 46.67% | 46.48% | 46.67% | 46.41% |
-| Previous temporal 1D CNN | 100% | 100% | 100% | 100% |
-
-[View the 100-epoch experiment on GitHub Actions](https://github.com/Achintyaxd/Action-recognition-model/actions/runs/46596321040).
 
 ### Paired 5-fold evaluation — 2D CNN, no augmentation
 
@@ -94,7 +72,7 @@ The updated evaluation completed successfully using five stratified folds, the s
 
 [View the completed 2D CNN experiment on GitHub Actions](https://github.com/Achintyaxd/Action-recognition-model/actions/runs/46626247758).
 
-The 2D CNN achieved 62.22% out-of-fold accuracy (56 correct predictions out of 90), compared with 52.22% for the LSTM (47/90). However, the 2D CNN's class-level results are uneven: for the `iloveyou` class, recall was only 10% (3 of 30 sequences), despite 100% precision. This indicates that the overall accuracy alone does not capture the model's class-wise weaknesses. The earlier 1D CNN results above are not transferable to this architecture.
+The 2D CNN achieved 62.22% out-of-fold accuracy (56 correct predictions out of 90), compared with 52.22% for the LSTM (47/90). However, the 2D CNN's class-level results are uneven: for the `iloveyou` class, recall was only 10% (3 of 30 sequences), despite 100% precision. This indicates that the overall accuracy alone does not capture the model's class-wise weaknesses.
 
 All cross-validation results should be interpreted in the context of the dataset size: it contains 90 sequences, and the cross-validation splits are sequence-level rather than performer-independent. Further evaluation using recordings from unseen participants and different recording conditions is required to assess generalization.
 
