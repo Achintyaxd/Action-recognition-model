@@ -3,6 +3,7 @@ name: Pose CNN cross-validation
 on:
   push:
     branches:
+      - main
       - cnn-video-transfer-learning
     paths:
       - "pose_cnn/**"
