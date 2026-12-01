@@ -98,7 +98,6 @@ python pose_cnn/train_cv.py --data-dir MP_Data --output-dir pose_cnn/results --f
 
 The evaluation writes its metrics, including out-of-fold predictions, fold results, confusion matrices, and per-class reports, to `pose_cnn/results/metrics.json`.
 
-See [`pose_cnn/README.md`](pose_cnn/README.md) for details about the separate CNN experiment.
 
 ## Technologies
 
