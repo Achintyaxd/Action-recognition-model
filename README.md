@@ -12,7 +12,7 @@ The original MediaPipe Holistic + TensorFlow/Keras stacked LSTM remains preserve
 | [Pycharm Action Recognition/Final.py](Pycharm%20Action%20Recognition/Final.py) | Original Streamlit webcam inference application |
 | [action.h5](action.h5) | Saved original LSTM model |
 | [MP_Data/](MP_Data/) | Extracted MediaPipe Holistic landmark sequences |
-| [pose_cnn/](pose_cnn/) | Independent TensorFlow/Keras CNN and paired LSTM/CNN cross-validation scripts/results |
+| [pose_cnn/](pose_cnn/) | Independent TensorFlow/Keras CNN and paired LSTM/CNN cross-validation scripts |
 
 ## Dataset and features
 
@@ -39,22 +39,26 @@ This is the actual saved notebook result, but the holdout is only five samples a
 
 A standalone TensorFlow/Keras Conv1D model classifies the same MediaPipe landmark sequences. It does not combine CNN and LSTM layers and is not an RGB-video CNN because the original raw video recordings are no longer available.
 
-## Paired cross-validation
+## Paired cross-validation results
 
-The evaluation script now evaluates **both** architectures using the same stratified 5-fold outer splits:
+Both architectures were evaluated using the same stratified 5-fold outer splits, with Gaussian landmark-noise augmentation (standard deviation 0.03) applied to training subsets only. Validation and held-out fold samples were not augmented. Normalization statistics were fitted on each fold's inner training subset only.
 
-- Original stacked LSTM (64–128–64), matching the notebook's architecture
-- Separate temporal 1D CNN
-- Each outer training partition has an inner stratified validation split for early stopping
-- Feature normalization is fitted on inner training data only
-- Gaussian landmark-noise augmentation is applied to training subsets only; validation and held-out folds remain unmodified
+| Model | OOF accuracy | Macro precision | Macro recall | Macro F1 | Fold accuracy (mean ± SD) |
+|---|---:|---:|---:|---:|---:|
+| Original stacked LSTM (64–128–64) | 45.56% | 45.32% | 45.56% | 44.25% | 45.56% ± 7.24% |
+| Separate temporal 1D CNN | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% ± 0.00% |
 
-The measured results for both models are written to [pose_cnn/results/metrics.json](pose_cnn/results/metrics.json), including out-of-fold accuracy, macro precision/recall/F1, fold mean and standard deviation, confusion matrices, per-class reports, and fold-level scores. The table below is populated from that run; no accuracy is manually targeted or edited.
+The paired run used TensorFlow 2.16.1, 90 sequences, three balanced classes, 30 frames per sequence, and seed 42. The workflow's measured metrics artifact is attached to [GitHub Actions run #46589430873](https://github.com/Achintyaxd/Action-recognition-model/actions/runs/46589430873).
 
-| Model | Cross-validation | OOF accuracy | Macro F1 |
-|---|---|---:|---:|
-| Original stacked LSTM (64–128–64) | Stratified 5-fold | Pending run | Pending run |
-| Separate temporal 1D CNN | Same stratified 5-fold splits | Pending run | Pending run |
+**Interpretation:** The CNN achieved a perfect score on these sequence-level folds, while the recreated LSTM scored 45.56%. This unusually strong CNN result should be treated cautiously: the dataset contains only 90 sequences and the folds are not performer-independent. If sequences from the same recording session or performer share highly distinctive patterns, sequence-level cross-validation can overestimate performance. The result does not establish generalization to new people, cameras, or environments and should not be presented as a broad real-world accuracy claim.
+
+## Evaluation protocol
+
+- Both architectures use identical stratified 5-fold outer splits.
+- Each outer training partition has an inner stratified validation split for early stopping.
+- Feature normalization is fitted on inner training data only.
+- Gaussian noise is applied to training subsets only; validation and held-out folds remain unmodified.
+- The run reports out-of-fold accuracy, macro precision/recall/F1, fold mean and standard deviation, confusion matrices, class reports, and fold-level scores.
 
 ## Important limitations
 
