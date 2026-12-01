@@ -83,9 +83,18 @@ A second paired evaluation was conducted with noise augmentation disabled and a 
 
 [View the 100-epoch experiment on GitHub Actions](https://github.com/Achintyaxd/Action-recognition-model/actions/runs/46596321040).
 
-### Current 2D CNN evaluation
+### Paired 5-fold evaluation — 2D CNN, no augmentation
 
-The paired cross-validation workflow has been updated to evaluate the new 2D CNN against the retained LSTM baseline. New 2D CNN metrics will be reported after the updated workflow completes. The earlier 1D CNN results above are not transferable to the new architecture.
+The updated evaluation completed successfully using five stratified folds, the same outer splits for both models, a 20% validation split within each training partition, and no Gaussian noise augmentation. Each model was trained for up to 100 epochs with early stopping (patience 12). The evaluation used TensorFlow 2.16.1 on the GitHub Actions CPU runner.
+
+| Model | Out-of-fold accuracy | Macro precision | Macro recall | Macro F1 |
+|---|---:|---:|---:|---:|
+| Original LSTM | 52.22% | 52.67% | 52.22% | 52.37% |
+| 2D CNN | **62.22%** | **79.07%** | **62.22%** | **55.61%** |
+
+[View the completed 2D CNN experiment on GitHub Actions](https://github.com/Achintyaxd/Action-recognition-model/actions/runs/46626247758).
+
+The 2D CNN achieved 62.22% out-of-fold accuracy (56 correct predictions out of 90), compared with 52.22% for the LSTM (47/90). However, the 2D CNN's class-level results are uneven: for the `iloveyou` class, recall was only 10% (3 of 30 sequences), despite 100% precision. This indicates that the overall accuracy alone does not capture the model's class-wise weaknesses. The earlier 1D CNN results above are not transferable to this architecture.
 
 All cross-validation results should be interpreted in the context of the dataset size: it contains 90 sequences, and the cross-validation splits are sequence-level rather than performer-independent. Further evaluation using recordings from unseen participants and different recording conditions is required to assess generalization.
 
