@@ -4,6 +4,12 @@ A final-year project focused on recognizing hand gestures using landmark data ex
 
 The initial implementation uses a TensorFlow/Keras LSTM model for sequence classification. A separate temporal 1D CNN was subsequently implemented to evaluate an alternative approach using the same landmark data. 
 
+## Project goal
+
+The primary goal of this project is to develop a real-time gesture recognition system that translates recognized gestures into meaningful text displayed on the screen. The system uses a camera to capture movements and MediaPipe Holistic to extract facial, hand, and body landmarks across a sequence of video frames. These landmark sequences are then analysed by a deep learning model to classify predefined gestures, including *Hello*, *Thanks*, and *I Love You*.
+
+By converting visual gestures into on-screen text, the project demonstrates how computer vision and deep learning can support more accessible and interactive communication. It also provides a foundation for gesture-based interaction, reducing reliance on manual text input for the gestures supported by the system.
+
 ## Project files
 
 | File / Folder | Description |
