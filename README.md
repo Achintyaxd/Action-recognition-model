@@ -8,11 +8,6 @@ The repository contains the original LSTM implementation and a separate 2D CNN e
 
 The application captures video frames from a webcam and uses MediaPipe Holistic to extract pose, face, and hand landmarks. A sequence of 30 frames is converted into a 1,662-feature representation per frame and passed to a trained model for gesture classification.
 
-The supported classes are:
-
-- `hello`
-- `thanks`
-- `iloveyou`
 
 ## Key features
 
