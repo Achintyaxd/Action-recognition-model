@@ -1,8 +1,8 @@
 # Gesture Recognition using MediaPipe and Deep Learning
 
-A final-year project focused on recognizing hand gestures using landmark data extracted through MediaPipe Holistic. The project covers three gesture classes: `hello`, `thanks`, and `iloveyou`.
+A final-year project focused on recognizing hand gestures using landmark data extracted through MediaPipe Holistic. The project covers custom gesture classes.
 
-The initial implementation uses a TensorFlow/Keras LSTM model for sequence classification. A separate temporal 1D CNN was subsequently implemented to evaluate an alternative approach using the same landmark data. The original LSTM notebook and webcam application remain unchanged.
+The initial implementation uses a TensorFlow/Keras LSTM model for sequence classification. A separate temporal 1D CNN was subsequently implemented to evaluate an alternative approach using the same landmark data. 
 
 ## Project files
 
