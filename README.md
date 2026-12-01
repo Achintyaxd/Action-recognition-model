@@ -63,17 +63,6 @@ Each branch applies Conv2D, batch normalization, ReLU activation, max pooling, a
 
 This design allows the CNN to learn time-feature patterns within each landmark modality before combining the learned representations.
 
-## Evaluation and results
-
-The latest paired experiment evaluated the modality-aware 2D CNN and the original stacked LSTM using **five-fold stratified cross-validation** on the same 90 sequences and identical outer folds. Each outer training partition used a separate 20% validation split for early stopping. Feature normalization was fitted on the inner training subset only. No Gaussian noise augmentation was used in this run; models were trained for up to 850 epochs.
-
-| Metric | Modality-aware 2D CNN | Original LSTM baseline |
-|---|---:|---:|
-| Out-of-fold accuracy | 79.40% | 88.67% |
-| Macro precision | 88.63% | 89.48% |
-| Macro recall | 92.3% | 90.67% |
-| Macro F1-score | 95.00% | 95.41% |
-
 
 ### Interpreting the results
 
