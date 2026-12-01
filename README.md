@@ -79,7 +79,6 @@ The latest paired experiment evaluated the modality-aware 2D CNN and the origina
 | Macro recall | 92.3% | 90.67% |
 | Macro F1-score | 95.00% | 93.41% |
 
-[View the completed GitHub Actions experiment](https://github.com/Achintyaxd/Action-recognition-model/actions/runs/46631921077).
 
 ### Interpreting the results
 
