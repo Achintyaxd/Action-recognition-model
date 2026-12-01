@@ -26,14 +26,7 @@ Run `train_cv.py` to evaluate the original LSTM and 2D CNN on identical stratifi
 
 Gaussian noise (default standard deviation 0.03 in normalized feature units) is applied only to training examples. Validation and held-out test examples remain clean. The measured results are written to `results/metrics.json` for both architectures, including out-of-fold accuracy, macro precision/recall/F1, fold mean and standard deviation, confusion matrices, per-class reports, and fold details.
 
-The 2D CNN evaluation completed on the 90-sequence dataset using five stratified folds, no noise augmentation, and up to 100 epochs per fold (early-stopping patience 12). The same outer folds were used for the LSTM baseline.
 
-| Model | Out-of-fold accuracy | Macro precision | Macro recall | Macro F1 |
-|---|---:|---:|---:|---:|
-| Original LSTM | 52.22% | 52.67% | 52.22% | 52.37% |
-| 2D CNN | 62.22% | 79.07% | 62.22% | 55.61% |
-
-[View the completed GitHub Actions run](https://github.com/Achintyaxd/Action-recognition-model/actions/runs/46626247758).
 
 The 2D CNN correctly classified 56 of 90 sequences. Its class-wise recall was 80% for `hello`, 10% for `iloveyou`, and 96.67% for `thanks`, so the overall accuracy hides a substantial weakness on the `iloveyou` class.
 
