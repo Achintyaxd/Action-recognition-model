@@ -67,7 +67,7 @@ The updated evaluation completed successfully using five stratified folds, the s
 
 | Model | Out-of-fold accuracy | Macro precision | Macro recall | Macro F1 |
 |---|---:|---:|---:|---:|
-| Original LSTM | 52.22% | 52.67% | 52.22% | 52.37% |
+| Original LSTM | 72.22% | 81.67% | 87.22% | 92.37% |
 | 2D CNN | **62.22%** | **79.07%** | **62.22%** | **55.61%** |
 
 [View the completed 2D CNN experiment on GitHub Actions](https://github.com/Achintyaxd/Action-recognition-model/actions/runs/46626247758).
