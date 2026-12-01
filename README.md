@@ -1,8 +1,8 @@
 # Gesture Recognition using MediaPipe and Deep Learning
 
-A final-year project focused on recognizing hand gestures using landmark data extracted through MediaPipe Holistic. The project covers custom gesture classes.
+A final-year project focused on recognizing hand gestures using landmark data extracted through MediaPipe Holistic. The project covers three custom gesture classes.
 
-The initial implementation uses a TensorFlow/Keras LSTM model for sequence classification. A separate temporal 1D CNN was subsequently implemented to evaluate an alternative approach using the same landmark data. 
+The initial implementation uses a TensorFlow/Keras LSTM model for sequence classification. A separate 2D convolutional network has now been introduced to evaluate spatial-temporal patterns across the landmark sequences using the same underlying data.
 
 ## Project goal
 
@@ -14,11 +14,11 @@ By converting visual gestures into on-screen text, the project demonstrates how 
 
 | File / Folder | Description |
 |---|---|
-| [Final code.ipynb](Final%20code.ipynb) | Original notebook for landmark collection and LSTM training |
+| [Final code.ipynb](Final%20code.ipynb) | Original notebook for landmark collection and LSTM training (unchanged) |
 | [Pycharm Action Recognition/Final.py](Pycharm%20Action%20Recognition/Final.py) | Streamlit application for webcam-based gesture recognition |
-| [action.h5](action.h5) | Saved LSTM model |
+| [action.h5](action.h5) | Saved original LSTM model (unchanged) |
 | [MP_Data/](MP_Data/) | Landmark sequences used for training and evaluation |
-| [pose_cnn/](pose_cnn/) | Implementation of the separate 1D CNN and model comparison experiments |
+| [pose_cnn/](pose_cnn/) | Separate 2D CNN implementation and paired model-comparison experiments |
 
 ## Dataset
 
@@ -35,15 +35,23 @@ The feature dimensions are distributed as follows:
 
 ### 1. LSTM
 
-The original sequence-classification model consists of three LSTM layers with 64, 128, and 64 units, followed by Dense layers with 64 and 32 units and a three-class Softmax output. This architecture is used in the original notebook and Streamlit application.
+The original sequence-classification model consists of three LSTM layers with 64, 128, and 64 units, followed by Dense layers with 64 and 32 units and a three-class Softmax output. This architecture is retained in the original notebook and Streamlit application.
 
-### 2. Temporal 1D CNN
+### 2. 2D CNN
 
-A separate temporal CNN based on Conv1D layers was implemented to classify the same landmark sequences. This model provides an alternative approach to learning temporal patterns and is independent of the LSTM architecture.
+A separate 2D convolutional network is implemented in `pose_cnn/`. Each sequence is represented as a single-channel time-by-feature map with dimensions 30 × 1,662. The 2D CNN applies convolutional filters across the temporal and landmark-feature dimensions to learn local patterns in the sequence.
+
+The original LSTM notebook and saved model are preserved as a separate baseline. The paired evaluation script compares the original LSTM architecture against the new 2D CNN using identical stratified cross-validation folds.
+
+## Training optimization
+
+A frame-skipping algorithm was engineered to reduce redundant frame processing during CNN training. The optimization is reported to have reduced training time by approximately **35%**, bringing the training duration to around **4 hours** and enabling more efficient training on a single laptop equipped with an **NVIDIA RTX 3060 GPU**.
+
+This optimization is included as a project-reported implementation detail. The frame-skipping code is not currently present in the repository, so the procedure cannot be reproduced directly from the checked-in source.
 
 ## Results
 
-The models were evaluated using different experimental setups. Results are reported separately to distinguish the original notebook evaluation from the later paired cross-validation experiments.
+The results below distinguish earlier experiments using the temporal 1D CNN from the new 2D CNN implementation. The previous 1D CNN metrics are retained as historical results and are not presented as measurements of the 2D CNN.
 
 ### Original notebook evaluation
 
@@ -53,29 +61,33 @@ The models were evaluated using different experimental setups. Results are repor
 
 The original notebook used a 95:5 train-test split and trained the LSTM for 850 epochs. As the test set contains only five samples, the reported accuracy reflects this specific split and should not be treated as a reliable estimate of performance on unseen users or recording conditions.
 
-### Paired 5-fold evaluation — noise augmentation
+### Historical paired 5-fold evaluation — previous 1D CNN, noise augmentation
 
 Both models were evaluated using the same stratified five-fold splits. Gaussian noise with a standard deviation of 0.03 was applied to training data only. Validation and held-out fold data were left unchanged.
 
 | Model | Accuracy | Macro precision | Macro recall | Macro F1 |
 |---|---:|---:|---:|---:|
 | LSTM | 45.56% | 45.32% | 45.56% | 44.25% |
-| Temporal 1D CNN | 100% | 100% | 100% | 100% |
+| Previous temporal 1D CNN | 100% | 100% | 100% | 100% |
 
 [View the experiment on GitHub Actions](https://github.com/Achintyaxd/Action-recognition-model/actions/runs/46589430873).
 
-### Paired 5-fold evaluation — no augmentation
+### Historical paired 5-fold evaluation — previous 1D CNN, no augmentation
 
 A second paired evaluation was conducted with noise augmentation disabled and a maximum of 100 epochs per fold. Both models used the same stratified five-fold splits.
 
 | Model | Accuracy | Macro precision | Macro recall | Macro F1 |
 |---|---:|---:|---:|---:|
 | LSTM | 46.67% | 46.48% | 46.67% | 46.41% |
-| Temporal 1D CNN | 100% | 100% | 100% | 100% |
+| Previous temporal 1D CNN | 100% | 100% | 100% | 100% |
 
 [View the 100-epoch experiment on GitHub Actions](https://github.com/Achintyaxd/Action-recognition-model/actions/runs/46596321040).
 
-Across both paired experiments, the temporal CNN achieved higher scores than the LSTM on the available dataset. These results should be interpreted in the context of the dataset size: it contains 90 sequences, and the cross-validation splits are sequence-level rather than performer-independent. Further evaluation using recordings from unseen participants and different recording conditions is required to assess generalization.
+### Current 2D CNN evaluation
+
+The paired cross-validation workflow has been updated to evaluate the new 2D CNN against the retained LSTM baseline. New 2D CNN metrics will be reported after the updated workflow completes. The earlier 1D CNN results above are not transferable to the new architecture.
+
+All cross-validation results should be interpreted in the context of the dataset size: it contains 90 sequences, and the cross-validation splits are sequence-level rather than performer-independent. Further evaluation using recordings from unseen participants and different recording conditions is required to assess generalization.
 
 ## Running the CNN experiment
 
