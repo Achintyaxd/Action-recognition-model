@@ -63,7 +63,7 @@ The discrepancy between the original five-sample LSTM holdout and the paired cro
 
 ## Important limitations
 
-The dataset is small and self-recorded. The cross-validation is sequence-level, not performer-independent, so it does not establish performance on unseen people, cameras, or environments. Noise augmentation is a training regularizer, not a substitute for collecting more varied recordings. These are three-gesture landmark experiments, not UCF101 results or general-purpose action-recognition benchmarks.
+The dataset is small and self-recorded. The cross-validation is sequence-level, not performer-independent, so it does not establish performance on unseen people, cameras, or environments. Noise augmentation is a training regularizer, not a substitute for collecting more varied recordings.
 
 ## Reproducing the paired evaluation
 
