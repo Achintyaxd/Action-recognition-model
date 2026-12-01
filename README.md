@@ -1,4 +1,4 @@
-# Real-Time Hand Gesture Recognition using MediaPipe and Deep Learning
+# Human-Action Recognition using MediaPipe and Deep Learning
 
 A final-year project that recognizes three custom hand gestures—**Hello**, **Thanks**, and **I Love You**—from webcam input and displays the predicted gesture as text. The system combines MediaPipe Holistic landmark extraction with TensorFlow/Keras sequence-classification models and a Streamlit interface.
 
