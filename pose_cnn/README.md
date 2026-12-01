@@ -35,7 +35,7 @@ The 2D CNN evaluation completed on the 90-sequence dataset using five stratified
 
 [View the completed GitHub Actions run](https://github.com/Achintyaxd/Action-recognition-model/actions/runs/46626247758).
 
-The 2D CNN correctly classified 56 of 90 sequences. Its class-wise recall was 80% for `hello`, 10% for `iloveyou`, and 96.67% for `thanks`, so the overall accuracy hides a substantial weakness on the `iloveyou` class. The earlier 1D CNN results in the root README are historical and must not be interpreted as measurements of this 2D CNN.
+The 2D CNN correctly classified 56 of 90 sequences. Its class-wise recall was 80% for `hello`, 10% for `iloveyou`, and 96.67% for `thanks`, so the overall accuracy hides a substantial weakness on the `iloveyou` class.
 
 ## Run locally
 
