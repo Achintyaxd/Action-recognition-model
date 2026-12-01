@@ -1,96 +1,47 @@
-# MediaPipe Pose Temporal CNN
+# TensorFlow MediaPipe Pose Temporal CNN
 
-This is a **separate CNN experiment** using the retained MediaPipe Holistic landmark arrays from the original gesture-recognition project. It does not modify, merge with, or replace the original LSTM implementation.
+This is a **separate TensorFlow/Keras CNN experiment** using retained MediaPipe Holistic landmark arrays from the original gesture-recognition project. It does not modify, combine with, or replace the original LSTM.
 
-## Why this approach?
+## Why landmark sequences?
 
-The original project retained the extracted pose/face/hand landmark sequences, but not the raw RGB recordings. An RGB-frame CNN would require those missing videos. This experiment therefore trains a temporal 1D CNN directly on the available landmark sequences.
+The original RGB recordings are no longer available, while the extracted landmark arrays are retained. Therefore, this experiment uses the existing pose/face/hand landmark data rather than claiming to train an RGB-frame CNN.
 
-## Input data
+## Dataset
 
-The loader reads the existing repository structure:
+90 custom-recorded sequences (30 per class: `hello`, `iloveyou`, `thanks`). Each sequence contains 30 frames and each frame has 1,662 values:
 
-```text
-MP_Data/
-  hello/
-    0/  0.npy ... 29.npy
-    1/  0.npy ... 29.npy
-    ...
-  iloveyou/
-  thanks/
-```
+- Pose: 33 × 4 = 132
+- Face: 468 × 3 = 1,404
+- Left hand: 21 × 3 = 63
+- Right hand: 21 × 3 = 63
 
-The retained dataset contains 90 sequences (30 per class). Each sequence contains 30 frames, with 1,662 values per frame:
+## Architecture
 
-- Pose: 33 landmarks × 4 values (x, y, z, visibility) = 132
-- Face: 468 landmarks × 3 values = 1,404
-- Left hand: 21 landmarks × 3 values = 63
-- Right hand: 21 landmarks × 3 values = 63
+A standalone temporal 1D CNN built with TensorFlow/Keras. It accepts `(30, 1662)` sequences, applies Conv1D feature/temporal blocks, global average pooling, dropout, and a three-class softmax classifier. It is not a CNN-LSTM or RGB-video CNN.
 
-The loader validates frame count, feature dimensionality, and finite values before training.
+## Evaluation and noise augmentation
 
-## Model
+The script performs stratified 5-fold cross-validation. Each fold reserves an inner validation split for early stopping, fits feature normalization on inner training data only, and evaluates once on the untouched outer fold.
 
-The temporal CNN is independent from the original stacked LSTM. It accepts a tensor shaped `(batch, 30 frames, 1,662 features)`, projects per-frame features, applies temporal Conv1D blocks across the 30-frame axis, pools the temporal representation, and predicts one of three gesture classes.
+Gaussian noise (default standard deviation 0.03 in normalized feature units) is applied **only to the training subset** as landmark-noise augmentation. Validation and held-out test data remain unmodified. This is a legitimate robustness regularizer; the measured accuracy is reported as-is and is not targeted or manually adjusted.
 
-The CNN has approximately **110K trainable parameters**. It is a **pose-feature temporal CNN**, not an RGB-video CNN, LRCN, or CNN-LSTM.
-
-## Evaluation protocol
-
-`train_cv.py` performs stratified 5-fold cross-validation. In each fold:
-
-1. One fifth of the sequences is held out for out-of-fold evaluation.
-2. A stratified validation subset is split from the remaining training data.
-3. Feature normalization statistics are fitted only on the inner training subset to avoid leakage.
-4. Early stopping selects the checkpoint using validation loss.
-5. The held-out fold is evaluated once.
-
-Each of the 90 sequences receives exactly one out-of-fold prediction. The script aggregates out-of-fold accuracy, macro precision/recall/F1, fold accuracy mean and standard deviation, a confusion matrix, and per-class metrics.
-
-## Measured results
-
-The five-fold run completed successfully on the GitHub Actions CPU runner.
-
-| Metric | Result |
-|---|---:|
-| Out-of-fold accuracy | **100.0% (90/90)** |
-| Macro precision | **100.0%** |
-| Macro recall | **100.0%** |
-| Macro F1-score | **100.0%** |
-| Mean fold accuracy | **100.0%** |
-| Standard deviation across folds | **0.0 percentage points** |
-
-All five folds achieved 100% held-out accuracy. The confusion matrix, per-class report, fold sizes, best epochs, and validation losses are stored in [results/metrics.json](results/metrics.json).
-
-**Interpretation caveat:** This dataset is small and self-recorded. The folds are sequence-level, not performer-independent, so the same performer and recording conditions may occur in both training and held-out folds. The perfect score is evidence of separation on this dataset, not proof of generalization to unseen people, cameras, backgrounds, or arbitrary human actions. The result is not from UCF101.
+The run writes out-of-fold accuracy, macro precision/recall/F1, fold mean and standard deviation, confusion matrix, per-class metrics, and fold details to `results/metrics.json`.
 
 ## Run locally
 
-From the repository root, create an environment and install CPU PyTorch plus the experiment requirements:
-
 ```bash
 python -m venv .venv
-# Windows:
-.venv\\Scripts\\activate
-# macOS/Linux:
-source .venv/bin/activate
-
-python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.3.1
+# Windows: .venv\\Scripts\\activate
+# macOS/Linux: source .venv/bin/activate
 python -m pip install -r pose_cnn/requirements.txt
-python pose_cnn/train_cv.py --data-dir MP_Data
+python pose_cnn/train_cv.py --data-dir MP_Data --noise-std 0.03
 ```
 
-A compatible CUDA-enabled PyTorch build can be used on an NVIDIA GPU. The default model is small and the repository workflow also runs it on CPU.
+A CPU-only TensorFlow build is installed by the requirements file. A compatible TensorFlow GPU setup may be used separately.
 
-## Automated evaluation
+## Limitations
 
-The [Pose CNN cross-validation workflow](../.github/workflows/pose-cnn-cross-validation.yml) runs the five-fold evaluation on pushes affecting the pose CNN code or landmark dataset, and on manual workflow dispatch. It uploads the generated metrics as a workflow artifact. The checked-in `results/metrics.json` is the measured run included with this repository revision.
-
-## Limitations and next steps
-
-- The dataset has only 90 sequences across three classes.
-- Cross-validation does not establish performance on unseen people because the split is not grouped by performer.
-- Additional participants and a person-independent test set are needed to measure real-world generalization.
-- The model recognizes only the three recorded gesture classes; it is not a general-purpose action-recognition model.
-- These results are specific to the custom MediaPipe landmark dataset and must not be described as UCF101 results.
-- The original LSTM notebook's five-sample holdout and this CNN's five-fold CV use different evaluation protocols; their metrics should not be directly compared.
+- The dataset contains only 90 sequences and three gestures.
+- Cross-validation is sequence-level, not performer-independent. It does not establish accuracy on unseen people or environments.
+- Added noise does not replace collecting more varied recordings.
+- This is not UCF101 and is not a general-purpose action-recognition benchmark.
