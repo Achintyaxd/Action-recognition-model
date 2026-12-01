@@ -1,5 +1,5 @@
-name: TensorFlow pose CNN cross-validation
-# Trigger a faster paired 5-fold evaluation.
+name: TensorFlow pose 2D CNN cross-validation
+# Trigger a paired 5-fold evaluation of the original LSTM and the separate 2D CNN.
 
 on:
   push:
@@ -38,14 +38,14 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r pose_cnn/requirements.txt
 
-      - name: "Run stratified 5-fold evaluation for both models: 100 epochs, no augmentation"
+      - name: "Run stratified 5-fold evaluation: original LSTM vs 2D CNN, 100 epochs, no augmentation"
         run: |
           python pose_cnn/train_cv.py --data-dir MP_Data --output-dir pose_cnn/results --folds 5 --epochs 100 --patience 12 --noise-std 0 --seed 42
 
       - name: Upload measured metrics
         uses: actions/upload-artifact@v4
         with:
-          name: tensorflow-pose-cnn-cross-validation
+          name: tensorflow-pose-2d-cnn-cross-validation
           path: pose_cnn/results/metrics.json
           if-no-files-found: error
           retention-days: 30
